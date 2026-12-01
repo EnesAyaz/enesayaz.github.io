@@ -1,4 +1,5 @@
-{% comment %} Load the shared code and every animation {% endcomment %}
-<script defer src="{{ '/assets/js/animations/core.js' | relative_url }}"></script>
-{% for a in site.animations %}<script defer src="{{ '/assets/js/animations/' | append: a.animation | append: '.js' | relative_url }}"></script>
+{% comment %} Load the shared code and every animation. The build time in the URL makes browsers fetch new versions after each deploy. {% endcomment %}
+{% assign v = site.time | date: '%s' %}
+<script defer src="{{ '/assets/js/animations/core.js' | relative_url }}?v={{ v }}"></script>
+{% for a in site.animations %}<script defer src="{{ '/assets/js/animations/' | append: a.animation | append: '.js' | relative_url }}?v={{ v }}"></script>
 {% endfor %}
