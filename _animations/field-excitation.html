@@ -5,6 +5,9 @@ topics: [Electrical machines, Wireless power transfer, Modulation]
 animation: field-excitation
 view: machine
 order: 1
+image:
+  path: /assets/img/field-excitation-card.png
+  alt: Circuit of the motor drive feeding the electrically excited synchronous machine and the contactless field excitation system, from Fig. 2 of the TPEL 2023 paper
 ---
 <p>An electrically excited synchronous machine needs dc current in its rotor winding. Here the inverter that drives the motor also feeds a wireless link connected between legs a and b. The link is tuned near the switching frequency, so it picks up the switching harmonic of the voltage between the two legs, while the stator only follows the low-frequency part. With normal sine PWM this switching component changes with the motor references and even drops to zero at some moments. The variable carrier phase-shift method (VCPSM) shifts the carrier of leg b in every switching interval so that the component stays at 0.44 V<sub>dc</sub>. The field current is then set by detuning the switching frequency. <strong>Switch between SPWM, Constant shift and VCPSM</strong> and watch the voltage between the legs and the field current.</p>
 
@@ -30,6 +33,8 @@ order: 1
 <p>\[ L_F \frac{dI_F}{dt} = \frac{\pi}{4}\,\frac{G(f_s)\,\hat S_{AB,f_s}(t)\,V_{dc}}{n} - R_F I_F. \]</p>
 <p>An integral controller raises the switching frequency when the field current is above its reference.</p>
 <p>Parameters from the design in Table I of the paper: 100 V dc link, 100 Hz fundamental, 60 kHz switching, \(L_{TX}\) = 1500 µH, \(k\) = 0.46, \(C_{TX}\) = 5.9 nF, \(L_F\) = 5 mH, \(R_F\) = 1.2 Ω. The turns ratio is chosen so that 0.44 gives 5 A at 60 kHz, as in the design. The rectifier is ideal, the output capacitor and the dead time are left out, and the field current follows the switching component of each interval directly. One fundamental period takes 4 seconds on screen. In the carrier panel and in the period plot the switching frequency is drawn much lower than 60 kHz so that the pulses can be seen. Leg c uses the same carrier as leg a.</p>
+
+<p class="small text-muted">The preview image of this page is Fig. 2 of the paper below, © 2023 IEEE.</p>
 
 <h2 id="papers">Related papers</h2>
 <ul class="pubs">
