@@ -1,30 +1,35 @@
 ---
 title: Field excitation through wireless power transfer
-description: How the motor inverter can feed the rotor winding of a synchronous machine across the air gap, without slip rings.
+description: How the motor inverter can feed the rotor winding of a synchronous machine across the air gap, with the variable carrier phase-shift method.
 topics: [Electrical machines, Wireless power transfer, Modulation]
 animation: field-excitation
 view: machine
 order: 1
 ---
-<p>An electrically excited synchronous machine needs dc current in its rotor winding. Here the inverter that drives the motor also excites a wireless link: the link is connected between two inverter legs and tuned to the switching frequency. A rectifier on the rotor feeds the field winding, so no slip rings and no extra converter are needed. The carrier of leg b is shifted from the carrier of leg a by the angle β: this sets the switching-frequency voltage across the link, while the motor references stay the same. <strong>Untick the automatic phase shift and move the β slider</strong> to see the pulses between legs a and b change.</p>
+<p>An electrically excited synchronous machine needs dc current in its rotor winding. Here the inverter that drives the motor also feeds a wireless link connected between legs a and b. The link is tuned near the switching frequency, so it picks up the switching harmonic of the voltage between the two legs, while the stator only follows the low-frequency part. With normal sine PWM this switching component changes with the motor references and even drops to zero at some moments. The variable carrier phase-shift method (VCPSM) shifts the carrier of leg b in every switching interval so that the component stays at 0.44 V<sub>dc</sub>. The field current is then set by detuning the switching frequency. <strong>Switch between SPWM, Constant shift and VCPSM</strong> and watch the voltage between the legs and the field current.</p>
 
 <div data-animation="field-excitation"></div>
 
 <h2 id="try">Things to try</h2>
 <ul>
-  <li><strong>Set the carrier phase shift to 0°.</strong> Legs a and b switch together, so the voltage between them has almost no switching component and the field current falls to zero. At 180° the switching component is largest.</li>
-  <li><strong>Change the modulation index.</strong> With the automatic phase shift on, the field current stays at its reference while the motor operating point changes. Switch it off and the field current follows the modulation index.</li>
-  <li><strong>Raise the modulation index to 1 and the reference to 6 A.</strong> The switching harmonic becomes too small and the phase shift reaches its limit of 180°.</li>
-  <li><strong>Widen the air gap by lowering the coupling.</strong> In a tuned series-series link the secondary current is inversely proportional to the mutual inductance, so weaker coupling needs a smaller phase shift, but a larger primary current.</li>
-  <li><strong>Change the rotor speed.</strong> The stator voltage scales with both speed and field current. The field current itself does not depend on speed.</li>
+  <li><strong>Choose SPWM.</strong> Both legs use the same carrier, so the switching component between them almost cancels. What remains rises and falls over the fundamental period, and the field current cannot reach its reference even at resonance.</li>
+  <li><strong>Choose Constant shift and raise the modulation index to 0.8.</strong> One fixed phase shift gives the right average, but the switching component fluctuates, and the field current ripples with it. With VCPSM the same field current is flat.</li>
+  <li><strong>Raise the modulation index above about 0.87 with VCPSM.</strong> The operating point leaves the reachable region: no phase shift can keep 0.44 everywhere in the period, and a ripple appears again.</li>
+  <li><strong>Lower the field current reference.</strong> The controller detunes the switching frequency above resonance, from 60 kHz towards 65 kHz, and the link gain falls. Untick the regulation to set the frequency yourself.</li>
 </ul>
 
 <h2 id="model">Model</h2>
-<p>The animation solves a fundamental-harmonic model with a lossless link. The switching-frequency voltage between two legs with sinusoidal PWM is</p>
-<p>\[ V_1 = \frac{4 V_{dc}}{\pi}\, J_0\!\left(\frac{\pi m}{2}\right) \sin\frac{\beta}{2} \]</p>
-<p>where \(m\) is the modulation index and \(\beta\) the carrier phase shift between the legs. The tuned series-series link and the rectifier give</p>
-<p>\[ I_2 = \frac{V_1}{\omega M}, \qquad i_{dc} = \frac{2}{\pi} I_2, \qquad C_f \frac{dv}{dt} = i_{dc} - i_f, \qquad L_f \frac{di_f}{dt} = v - R_f i_f \]</p>
-<p>Parameters are illustrative: 100 V dc link, 60 kHz, 120 µH coils, 8 Ω and 80 mH field winding, 4.7 mF filter. The machine and the field current run ten times slower than real time, and the 60 kHz waveforms are slowed much further. The switch states and the gate signals come from sine PWM with the motor references at the present rotor angle, so the pulse widths change as the rotor turns. Leg c uses the same carrier as leg a. The link current and the field current come from the averaged model above, not from these instantaneous pulses.</p>
+<p>The model follows the paper below. In each switching interval the duty cycles of legs a and b follow the references,</p>
+<p>\[ D_A = \frac{1 + m_a \sin\theta}{2}, \qquad D_B = \frac{1 + m_a \sin(\theta - 2\pi/3)}{2}, \]</p>
+<p>and the switching-frequency component of the voltage between the legs, normalized to \(V_{dc}\), is</p>
+<p>\[ \hat S_{AB,f_s} = \frac{2}{\pi}\sqrt{\sin^2(\pi D_A) + \sin^2(\pi D_B) - 2\sin(\pi D_A)\sin(\pi D_B)\cos\varphi_{CPS}}. \]</p>
+<p>VCPSM solves this for the carrier phase shift in every interval, with \(\hat S_{AB,f_s} = 0.44\):</p>
+<p>\[ \varphi_{CPS} = \cos^{-1}\!\left[\frac{\sin^2(\pi D_A) + \sin^2(\pi D_B) - \left(\frac{\pi}{2}\hat S_{AB,f_s}\right)^2}{2\sin(\pi D_A)\sin(\pi D_B)}\right]. \]</p>
+<p>SPWM uses \(\varphi_{CPS} = 0\), and Constant shift uses the mean of the VCPSM shift over one period. The shift is limited to 0°–180°, so the reachable \(\hat S_{AB,f_s}\) lies between \(\frac{2}{\pi}|\sin\pi D_A - \sin\pi D_B|\) and \(\frac{2}{\pi}(\sin\pi D_A + \sin\pi D_B)\) over the whole period.</p>
+<p>The link is series compensated on the transmitter side and uncompensated on the receiver side. With the first harmonic approximation, the leakage inductance \(L_R = (1-k^2)L_{TX}\) and \(C_{TX}\) are in series with the magnetizing inductance \(L_M = k^2 L_{TX}\), loaded by the rectifier and field winding as \(R_{RX} = 8R_F/\pi^2\) through the turns ratio \(n\). This gives a gain \(G(f_s)\), and the field winding follows</p>
+<p>\[ L_F \frac{dI_F}{dt} = \frac{\pi}{4}\,\frac{G(f_s)\,\hat S_{AB,f_s}(t)\,V_{dc}}{n} - R_F I_F. \]</p>
+<p>An integral controller raises the switching frequency when the field current is above its reference.</p>
+<p>Parameters from the design in Table I of the paper: 100 V dc link, 100 Hz fundamental, 60 kHz switching, \(L_{TX}\) = 1500 µH, \(k\) = 0.46, \(C_{TX}\) = 5.9 nF, \(L_F\) = 5 mH, \(R_F\) = 1.2 Ω. The turns ratio is chosen so that 0.44 gives 5 A at 60 kHz, as in the design. The rectifier is ideal, the output capacitor and the dead time are left out, and the field current follows the switching component of each interval directly. One fundamental period takes 4 seconds on screen. In the carrier panel and in the period plot the switching frequency is drawn much lower than 60 kHz so that the pulses can be seen. Leg c uses the same carrier as leg a.</p>
 
 <h2 id="papers">Related papers</h2>
 <ul class="pubs">
