@@ -6,12 +6,13 @@ animation: field-excitation
 view: machine
 order: 1
 ---
-<p>An electrically excited synchronous machine needs dc current in its rotor winding. Here the inverter that drives the motor also excites a wireless link: the link is connected between two inverter legs and tuned to the switching frequency. A rectifier on the rotor feeds the field winding, so no slip rings and no extra converter are needed.</p>
+<p>An electrically excited synchronous machine needs dc current in its rotor winding. Here the inverter that drives the motor also excites a wireless link: the link is connected between two inverter legs and tuned to the switching frequency. A rectifier on the rotor feeds the field winding, so no slip rings and no extra converter are needed. The carrier of leg b is shifted from the carrier of leg a by the angle β: this sets the switching-frequency voltage across the link, while the motor references stay the same. <strong>Untick the automatic phase shift and move the β slider</strong> to see the pulses between legs a and b change.</p>
 
 <div data-animation="field-excitation"></div>
 
 <h2 id="try">Things to try</h2>
 <ul>
+  <li><strong>Set the carrier phase shift to 0°.</strong> Legs a and b switch together, so the voltage between them has almost no switching component and the field current falls to zero. At 180° the switching component is largest.</li>
   <li><strong>Change the modulation index.</strong> With the automatic phase shift on, the field current stays at its reference while the motor operating point changes. Switch it off and the field current follows the modulation index.</li>
   <li><strong>Raise the modulation index to 1 and the reference to 6 A.</strong> The switching harmonic becomes too small and the phase shift reaches its limit of 180°.</li>
   <li><strong>Widen the air gap by lowering the coupling.</strong> In a tuned series-series link the secondary current is inversely proportional to the mutual inductance, so weaker coupling needs a smaller phase shift, but a larger primary current.</li>
@@ -23,11 +24,11 @@ order: 1
 <p>\[ V_1 = \frac{4 V_{dc}}{\pi}\, J_0\!\left(\frac{\pi m}{2}\right) \sin\frac{\beta}{2} \]</p>
 <p>where \(m\) is the modulation index and \(\beta\) the carrier phase shift between the legs. The tuned series-series link and the rectifier give</p>
 <p>\[ I_2 = \frac{V_1}{\omega M}, \qquad i_{dc} = \frac{2}{\pi} I_2, \qquad C_f \frac{dv}{dt} = i_{dc} - i_f, \qquad L_f \frac{di_f}{dt} = v - R_f i_f \]</p>
-<p>Parameters are illustrative: 100 V dc link, 60 kHz, 120 µH coils, 8 Ω and 80 mH field winding, 4.7 mF filter. The machine and the field current run ten times slower than real time, and the 60 kHz waveforms are slowed much further. The switch states are drawn at the instant when the motor references cross zero.</p>
+<p>Parameters are illustrative: 100 V dc link, 60 kHz, 120 µH coils, 8 Ω and 80 mH field winding, 4.7 mF filter. The machine and the field current run ten times slower than real time, and the 60 kHz waveforms are slowed much further. The switch states and the gate signals come from sine PWM with the motor references at the present rotor angle, so the pulse widths change as the rotor turns. Leg c uses the same carrier as leg a. The link current and the field current come from the averaged model above, not from these instantaneous pulses.</p>
 
 <h2 id="papers">Related papers</h2>
 <ul class="pubs">
-{% for pub in site.data.publications %}{% if pub.topic == "Field excitation" %}{% include pub.html pub=pub brief=true %}{% endif %}{% endfor %}
+{% for pub in site.data.publications %}{% if pub.doi == "10.1109/tpel.2023.3300531" %}{% include pub.html pub=pub brief=true %}{% endif %}{% endfor %}
 </ul>
 {% include animation-scripts.html %}
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
