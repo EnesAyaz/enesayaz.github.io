@@ -41,9 +41,11 @@ jobs:
       - name: Test a sample post
         run: |
           mkdir -p _posts
-          cp _drafts/post-template.md _posts/2026-01-01-sample-post.md
+          # dated today, so it is among the newest posts that the home page lists
+          SAMPLE="_posts/$(date -u +%F)-sample-post.md"
+          cp _drafts/post-template.md "$SAMPLE"
           bundle exec jekyll b -d _sample
-          rm _posts/2026-01-01-sample-post.md
+          rm "$SAMPLE"
           test -s _sample/posts/sample-post/index.html
           grep -q 'sample-post' _sample/blog/index.html
           grep -q 'sample-post' _sample/index.html
